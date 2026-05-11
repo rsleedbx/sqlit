@@ -1,0 +1,57 @@
+# Tracker — OSS Spark + OSS Unity Catalog
+
+**Back to plan:** [plan.md](plan.md) · **Chronology:** [chronology.md](chronology.md)
+
+---
+
+## Design decisions
+
+| # | Decision | Status |
+|---|---|---|
+| 1 | Connectivity protocol: Thrift Server vs Spark Connect | **pending user input** |
+| 2 | HiveServer2 driver: `pyhive[hive]` vs `impyla` | **pending user input** |
+| 3 | Docker Spark image: `deltaio/delta-docker` vs `bitnami/spark` | **pending user input** |
+| 4 | UC sidecar: two compose services vs composite image | **pending user input** |
+
+## Phase 0 — Validate blockers
+
+| Step | Action | Status | Result |
+|---|---|---|---|
+| 0a | `docker pull deltaio/delta-docker` — confirm image + Thrift port | pending | — |
+| 0b | Connect `pyhive`/`impyla` → Spark Thrift — `SELECT 1` smoke test | pending | — |
+| 0c | `docker pull unitycatalog/unitycatalog` — confirm image exists | pending | — |
+| 0d | Compose Spark + UC sidecar — `SHOW CATALOGS` returns UC catalog | pending | — |
+
+## Phase 1 — OSS Spark provider
+
+| Step | Action | Status |
+|---|---|---|
+| 1a | Add `DatabaseType.SPARK` to enum + `DATABASE_TYPE_DISPLAY_ORDER` | pending |
+| 1b | Add `sqlit/domains/connections/providers/spark/` (schema, adapter, provider) | pending |
+| 1c | Add `spark = [...]` optional extra in `pyproject.toml` | pending |
+| 1d | Add `spark` service to `infra/docker/docker-compose.test.yml` | pending |
+| 1e | Add `tests/test_spark.py` integration tests | pending |
+
+**End state:** `sqlit connections add spark --server localhost --port 10000` + `SELECT 1` returns a result.
+
+## Phase 2 — OSS Spark + Unity Catalog provider
+
+| Step | Action | Status |
+|---|---|---|
+| 2a | Add `DatabaseType.SPARK_UNITY_CATALOG` to enum + display order | pending |
+| 2b | Add `sqlit/domains/connections/providers/spark_unity_catalog/` | pending |
+| 2c | Add `unity-catalog` sidecar service + Spark-UC compose profile | pending |
+| 2d | Add `tests/test_spark_unity_catalog.py` integration tests | pending |
+
+**End state:** `SHOW CATALOGS` returns the UC catalog; `SELECT` from a UC Delta table returns rows.
+
+## Active processes
+
+_None._
+
+## Resume commands
+
+```bash
+cd /Users/robert.lee/github/sqlit
+git checkout osspsarkuc
+```
