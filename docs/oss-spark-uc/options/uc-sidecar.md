@@ -1,7 +1,7 @@
 # Option: Unity Catalog Sidecar Strategy
 
 **Decision:** How the OSS Unity Catalog server runs alongside Spark in the test environment.  
-**Status:** Under evaluation  
+**Status:** Decided — Option A (two separate compose services)  
 **See also:** [plan.md](../plan.md)
 
 ---
