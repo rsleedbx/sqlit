@@ -24,6 +24,21 @@
 
 ---
 
+## Enabling Unity Catalog in the chosen image
+
+The `deltaio/delta-docker` image does not start the Thrift Server by default (its entrypoint is Jupyter Lab) and does not include the UC connector jar. Both are resolved at compose startup:
+
+| Requirement | How it is met |
+|---|---|
+| Start Thrift Server instead of Jupyter | Override `command` in compose to run `start-thriftserver.sh ... && tail -f logs` |
+| UC connector jar | `--packages io.unitycatalog:unitycatalog-spark_2.12:<version>` — downloaded from Maven at start; cached in an Ivy volume |
+| UC server running before Spark connects | `depends_on: unity-catalog: condition: service_healthy` with a healthcheck on port 8080 |
+| Version parity between UC server and connector | Pin both to the same tag (e.g. `0.2.0`) |
+
+Full compose snippets and verification steps are in [alternatives/spark-docker-deltaio.md](alternatives/spark-docker-deltaio.md).
+
+---
+
 ## Alternatives
 
 - [alternatives/spark-docker-deltaio.md](alternatives/spark-docker-deltaio.md) — Option A detail
