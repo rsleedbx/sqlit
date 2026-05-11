@@ -16,10 +16,10 @@
 
 | Step | Action | Status | Result |
 |---|---|---|---|
-| 0a | `docker pull deltaio/delta-docker` — confirm image + Thrift port | pending | — |
-| 0b | Connect `pyhive`/`impyla` → Spark Thrift — `SELECT 1` smoke test | pending | — |
-| 0c | `docker pull unitycatalog/unitycatalog` — confirm image exists | pending | — |
-| 0d | Compose Spark + UC sidecar — `SHOW CATALOGS` returns UC catalog | pending | — |
+| 0a | `docker pull deltaio/delta-docker` — start with Thrift entrypoint override, confirm port 10000 opens | pending | — |
+| 0b | `pyhive[hive]` `SELECT 1` against port 10000 — confirm DB-API cursor works | pending | — |
+| 0c | `docker pull unitycatalog/unitycatalog` — confirm catalog API on port 8080 responds | pending | — |
+| 0d | `docker compose up --profile spark-uc` — `SHOW CATALOGS` returns `unity` | pending | — |
 
 ## Phase 1 — OSS Spark provider
 

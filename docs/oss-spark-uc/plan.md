@@ -56,8 +56,17 @@ See the options docs below. Each has a comparison table, a recommendation, and p
 
 ## Phases
 
-| Phase | Goal | Status |
+| Phase | Goal | End state | Status |
+|---|---|---|---|
+| 0 | Validate blockers | `pyhive` `SELECT 1` returns `(1,)` on port 10000; `SHOW CATALOGS` returns `unity` with both services up | pending |
+| 1 | OSS Spark provider (`SPARK`) | `sqlit connections add spark` + `SELECT 1` succeeds; Delta table visible in schema browser | pending |
+| 2 | OSS UC provider (`SPARK_UNITY_CATALOG`) | `SHOW CATALOGS` returns `unity`; UC table browsable and queryable via sqlit | pending |
+
+### Phase 0 steps
+
+| Step | Action | Blocker check |
 |---|---|---|
-| 0 | Validate blockers — confirm Docker images, impyla/pyhive→Spark connectivity | pending |
-| 1 | OSS Spark provider (`SPARK`, Delta SQL via Thrift) | pending |
-| 2 | OSS UC provider (`SPARK_UNITY_CATALOG`, 3-tier namespace) | pending |
+| 0a | `docker pull deltaio/delta-docker` — start container, confirm port 10000 opens | Thrift Server starts with entrypoint override |
+| 0b | `pyhive` `SELECT 1` against port 10000 | `pyhive[hive]` speaks to Spark Thrift (not just Hive) |
+| 0c | `docker pull unitycatalog/unitycatalog` — confirm catalog API responds on port 8080 | UC server image exists and starts |
+| 0d | `docker compose up` (spark-uc profile) — `SHOW CATALOGS` returns `unity` | Spark + UC sidecar bridge networking + `depends_on` ordering works |
