@@ -62,9 +62,47 @@ For Unity Catalog, add:
 | Username/password | `LDAP` or `CUSTOM` | Managed clusters with auth |
 | Kerberos | `KERBEROS` | Enterprise clusters |
 
+## Databricks managed Spark via JDBC
+
+Databricks exposes the same HiveServer2 protocol over HTTPS on port 443. The JDBC connection string Databricks provides translates directly to `pyhive` HTTP transport parameters:
+
+```python
+# pyhive connecting to Databricks (HTTP transport, SSL, token auth)
+from pyhive import hive
+
+conn = hive.connect(
+    host="<server-hostname>.azuredatabricks.net",  # or .cloud.databricks.com / .gcp.databricks.com
+    port=443,
+    username="token",
+    password="<personal-access-token>",
+    auth="CUSTOM",
+    configuration={
+        "httpPath": "/sql/1.0/warehouses/<warehouse-id>",
+    },
+    transportMode="http",
+    http_path="/sql/1.0/warehouses/<warehouse-id>",
+    thrift_transport=None,  # pyhive builds HTTPS transport when kerberos_service_name is absent
+)
+```
+
+For Databricks targets, `databricks-sql-connector` is simpler — it handles HTTPS transport and token auth without manual configuration:
+
+```python
+from databricks import sql
+
+conn = sql.connect(
+    server_hostname="<server-hostname>.azuredatabricks.net",
+    http_path="/sql/1.0/warehouses/<warehouse-id>",
+    access_token="<personal-access-token>",
+)
+```
+
+Both return a DB-API 2.0 cursor and map to `CursorBasedAdapter` without changes.
+
 ## Known behavior
 
 - The Thrift Server runs in the Spark driver JVM; it shares the SparkContext with any other running jobs.
 - `SHOW DATABASES` returns schemas in the current catalog. For Unity Catalog, use `SHOW CATALOGS` to list catalogs.
 - `USE catalog.schema` sets the default catalog and schema for the session.
 - Column type metadata comes back as Hive type strings (`string`, `int`, `bigint`, etc.); the adapter must map these to sqlit's display types.
+- On Databricks, `SHOW CATALOGS` returns Unity Catalog catalogs (the Databricks-managed UC, not OSS UC).
