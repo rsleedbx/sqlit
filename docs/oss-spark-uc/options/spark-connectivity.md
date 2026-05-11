@@ -52,15 +52,18 @@ jdbc:spark://<server-hostname>:443/default;
 | | `pyhive[hive]` | `impyla` | `databricks-sql-connector` |
 |---|---|---|---|
 | Already in project | ✗ | ✓ | ✗ |
-| OSS Spark Thrift (TCP) | ✓ | ✓ | ✗ (Databricks endpoints only) |
-| Databricks JDBC (HTTPS) | ✓ with manual HTTP config | ✓ with manual HTTP config | ✓ purpose-built |
+| OSS Spark Thrift (TCP, port 10000) | ✓ | ✓ | ✗ |
+| OSS Unity Catalog | ✓ | ✓ | ✗ |
+| Databricks managed Spark (HTTPS, port 443) | ✓ with manual HTTP transport config | ✓ with manual HTTP transport config | ✓ purpose-built |
 | Active maintenance | ✓ | ✓ | ✓ |
 | Auth options | SASL, NOSASL, LDAP | SASL, NOSASL, LDAP, Kerberos | token, OAuth, U2M |
 | DB-API 2.0 | ✓ | ✓ | ✓ |
-| Recommended for OSS | **✓ Recommended** | — | — |
+| Recommended for OSS Spark / OSS UC | **✓ Recommended** | — | — |
 | Recommended for Databricks | — | — | **✓ Recommended** |
 
-**Recommendation:** use `pyhive[hive]` for the `SPARK` and `SPARK_UNITY_CATALOG` providers (OSS targets). If a future `DATABRICKS_SPARK` provider is added, use `databricks-sql-connector` — it handles HTTPS transport, token auth, and the HTTP path without manual configuration.
+**`databricks-sql-connector` does not work with OSS Spark or OSS UC.** It requires Databricks-specific infrastructure: a `*.azuredatabricks.net` / `*.cloud.databricks.com` / `*.gcp.databricks.com` hostname, a Databricks HTTP path (`/sql/1.0/warehouses/<id>`), and Databricks authentication. It cannot be pointed at an OSS Spark Thrift Server or an OSS UC server.
+
+**Recommendation:** use `pyhive[hive]` for the `SPARK` and `SPARK_UNITY_CATALOG` providers (OSS targets). If a future `DATABRICKS_SPARK` provider is added, use `databricks-sql-connector`.
 
 ---
 
