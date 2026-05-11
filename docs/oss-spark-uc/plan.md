@@ -1,4 +1,4 @@
-# OSS Spark + OSS Unity Catalog — Feature Plan
+****# OSS Spark + OSS Unity Catalog — Feature Plan
 
 **Goal:** Add two new connection providers to sqlit:
 1. `SPARK` — connects to an OSS Apache Spark cluster (with Delta Lake) via the Spark Thrift Server (HiveServer2, port 10000).
@@ -46,12 +46,13 @@ sqlit/domains/connections/providers/
 
 ## Open design decisions
 
-| # | Decision | Options | Default if "go ahead" |
+See the options docs below. Each has a comparison table, a recommendation, and per-option deep dives.
+
+| # | Decision | Options doc | Status |
 |---|---|---|---|
-| 1 | Connectivity protocol | A: Thrift Server (impyla/pyhive) · B: Spark Connect (pyspark) | A — minimal dep weight |
-| 2 | HiveServer2 driver | `pyhive[hive]` vs `impyla` (already in project) | `pyhive[hive]` — cleaner Spark support |
-| 3 | Docker Spark image | `deltaio/delta-docker` vs `bitnami/spark` | `deltaio/delta-docker` |
-| 4 | UC sidecar strategy | Two separate compose services vs single composite image | Two services (flexible) |
+| 1 | Spark connectivity (protocol + driver) | [options/spark-connectivity.md](options/spark-connectivity.md) | pending |
+| 2 | Docker Spark image | [options/spark-docker-image.md](options/spark-docker-image.md) | pending |
+| 3 | UC sidecar strategy | [options/uc-sidecar.md](options/uc-sidecar.md) | pending |
 
 ## Phases
 

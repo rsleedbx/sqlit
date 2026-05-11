@@ -6,12 +6,11 @@
 
 ## Design decisions
 
-| # | Decision | Status |
-|---|---|---|
-| 1 | Connectivity protocol: Thrift Server vs Spark Connect | **pending user input** |
-| 2 | HiveServer2 driver: `pyhive[hive]` vs `impyla` | **pending user input** |
-| 3 | Docker Spark image: `deltaio/delta-docker` vs `bitnami/spark` | **pending user input** |
-| 4 | UC sidecar: two compose services vs composite image | **pending user input** |
+| # | Decision | Options doc | Status |
+|---|---|---|---|
+| 1 | Spark connectivity (protocol + driver) | [options/spark-connectivity.md](options/spark-connectivity.md) | **pending user input** |
+| 2 | Docker Spark image | [options/spark-docker-image.md](options/spark-docker-image.md) | **pending user input** |
+| 3 | UC sidecar strategy | [options/uc-sidecar.md](options/uc-sidecar.md) | **pending user input** |
 
 ## Phase 0 — Validate blockers
 
