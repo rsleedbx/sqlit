@@ -75,7 +75,7 @@ services:
     command: >
       bash -c "
       /opt/spark/sbin/start-thriftserver.sh
-        --packages io.unitycatalog:unitycatalog-spark_2.12:0.2.0
+        --packages io.unitycatalog:unitycatalog-spark_2.12:0.3.0
         --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension
         --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
         --conf spark.sql.catalog.unity=io.unitycatalog.spark.UCSingleCatalog
@@ -108,13 +108,16 @@ fast (seconds, not a network download).
 
 ### UC connector jar version pinning
 
-The UC connector version must match the UC server image version. Both are `0.2.0`
+The UC connector version must match the UC server image version. Both are `0.3.0`
 in the snippets above. Update both together when upgrading.
 
 | Component | Config location | Version field |
 |---|---|---|
-| UC server | `unitycatalog/unitycatalog:<tag>` | image tag |
+| UC server | `unitycatalog/unitycatalog:v<version>` | image tag |
 | UC Spark connector | `--packages io.unitycatalog:unitycatalog-spark_2.12:<version>` | package version |
+
+For Spark 4.0 / Delta 4.0 / UC 0.4.0, use the Scala 2.13 artifact:
+`--packages io.unitycatalog:unitycatalog-spark_2.13:0.4.0`
 
 ---
 
