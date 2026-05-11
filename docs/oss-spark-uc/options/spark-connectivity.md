@@ -49,21 +49,23 @@ jdbc:spark://<server-hostname>:443/default;
 
 ### Driver sub-decision (applies to Option A only)
 
+`pyhive[hive]` speaks HiveServer2 regardless of transport — TCP for OSS targets, HTTPS with HTTP transport for Databricks. It is the common driver across all three targets.
+
 | | `pyhive[hive]` | `impyla` | `databricks-sql-connector` |
 |---|---|---|---|
 | Already in project | ✗ | ✓ | ✗ |
 | OSS Spark Thrift (TCP, port 10000) | ✓ | ✓ | ✗ |
 | OSS Unity Catalog | ✓ | ✓ | ✗ |
-| Databricks managed Spark (HTTPS, port 443) | ✓ with manual HTTP transport config | ✓ with manual HTTP transport config | ✓ purpose-built |
+| Databricks managed Spark (HTTPS, port 443) | ✓ | ✓ | ✓ |
+| Single driver across all three targets | **✓** | ✓ | ✗ |
 | Active maintenance | ✓ | ✓ | ✓ |
-| Auth options | SASL, NOSASL, LDAP | SASL, NOSASL, LDAP, Kerberos | token, OAuth, U2M |
+| Auth: NOSASL / LDAP / token | ✓ | ✓ | token, OAuth only |
 | DB-API 2.0 | ✓ | ✓ | ✓ |
-| Recommended for OSS Spark / OSS UC | **✓ Recommended** | — | — |
-| Recommended for Databricks | — | — | **✓ Recommended** |
+| **Recommended** | **✓** | — | — |
 
-**`databricks-sql-connector` does not work with OSS Spark or OSS UC.** It requires Databricks-specific infrastructure: a `*.azuredatabricks.net` / `*.cloud.databricks.com` / `*.gcp.databricks.com` hostname, a Databricks HTTP path (`/sql/1.0/warehouses/<id>`), and Databricks authentication. It cannot be pointed at an OSS Spark Thrift Server or an OSS UC server.
+**Recommended: `pyhive[hive]`** — one driver covers OSS Spark (TCP), OSS UC (TCP), and Databricks (HTTPS + HTTP transport). Only the schema fields differ per target: OSS uses `port=10000` + `auth=NOSASL`; Databricks uses `port=443` + `transportMode=http` + `http_path` + `auth=CUSTOM` + token. A single `SparkAdapter` handles all three by reading those fields from the connection config.
 
-**Recommendation:** use `pyhive[hive]` for the `SPARK` and `SPARK_UNITY_CATALOG` providers (OSS targets). If a future `DATABRICKS_SPARK` provider is added, use `databricks-sql-connector`.
+`databricks-sql-connector` is Databricks-infrastructure-only — it cannot connect to OSS Spark or OSS UC — and adds no capability that `pyhive` does not already cover for the Databricks case.
 
 ---
 
