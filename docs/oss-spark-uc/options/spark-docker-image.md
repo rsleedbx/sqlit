@@ -1,7 +1,7 @@
 # Option: Spark Docker Image (for testing)
 
 **Decision:** Which Docker image runs the Spark cluster in `docker-compose.test.yml`.  
-**Status:** Under evaluation  
+**Status:** Decided — Option A (`deltaio/delta-docker`)  
 **See also:** [plan.md](../plan.md)
 
 ---

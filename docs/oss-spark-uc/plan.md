@@ -51,7 +51,7 @@ See the options docs below. Each has a comparison table, a recommendation, and p
 | # | Decision | Options doc | Status |
 |---|---|---|---|
 | 1 | Spark connectivity (protocol + driver) | [options/spark-connectivity.md](options/spark-connectivity.md) | ✓ Option A — Thrift Server, `pyhive[hive]` |
-| 2 | Docker Spark image | [options/spark-docker-image.md](options/spark-docker-image.md) | pending |
+| 2 | Docker Spark image | [options/spark-docker-image.md](options/spark-docker-image.md) | ✓ Option A — `deltaio/delta-docker` |
 | 3 | UC sidecar strategy | [options/uc-sidecar.md](options/uc-sidecar.md) | pending |
 
 ## Phases
