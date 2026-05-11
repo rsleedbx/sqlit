@@ -1,7 +1,7 @@
 # Option: Spark Connectivity
 
 **Decision:** How sqlit connects to the remote Spark SQL engine.  
-**Status:** Under evaluation  
+**Status:** Decided — Option A (Thrift Server / HiveServer2) with `pyhive[hive]`  
 **See also:** [plan.md](../plan.md)
 
 ---
