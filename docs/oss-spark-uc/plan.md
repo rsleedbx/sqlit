@@ -64,9 +64,11 @@ See the options docs below. Each has a comparison table, a recommendation, and p
 
 ### Phase 0 steps
 
+> **Container runtime:** `docker` and `podman` are interchangeable throughout. Use whichever is installed. For `docker compose`, substitute `podman compose` or `podman-compose`. The pytest integration tests are fully container-runtime-agnostic — they check TCP ports only. The sqlit Docker auto-discovery feature uses `docker.from_env()` which respects `DOCKER_HOST`, so Podman's Docker-compatible socket works: `export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock`.
+
 | Step | Action | Blocker check |
 |---|---|---|
-| 0a | `docker pull deltaio/delta-docker` — start container, confirm port 10000 opens | Thrift Server starts with entrypoint override |
-| 0b | `pyhive` `SELECT 1` against port 10000 | `pyhive[hive]` speaks to Spark Thrift (not just Hive) |
-| 0c | `docker pull unitycatalog/unitycatalog` — confirm catalog API responds on port 8080 | UC server image exists and starts |
-| 0d | `docker compose up` (spark-uc profile) — `SHOW CATALOGS` returns `unity` | Spark + UC sidecar bridge networking + `depends_on` ordering works |
+| 0a | `docker/podman pull deltaio/delta-docker` — start with Thrift entrypoint override, confirm port 10000 opens | Thrift Server starts with command override |
+| 0b | `pyhive[hive]` `SELECT 1` against port 10000 | `pyhive[hive]` speaks to Spark Thrift (not just Hive) |
+| 0c | `docker/podman pull unitycatalog/unitycatalog` — confirm catalog API responds on port 8080 | UC server image exists and starts |
+| 0d | `docker/podman compose up --profile spark-uc` — `SHOW CATALOGS` returns `unity` | Spark + UC sidecar bridge networking + `depends_on` ordering works |

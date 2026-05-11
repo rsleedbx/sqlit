@@ -14,12 +14,14 @@
 
 ## Phase 0 — Validate blockers
 
+`docker` and `podman` are interchangeable. Substitute `podman compose` / `podman-compose` for `docker compose`. Pytest integration tests check TCP ports only — fully container-runtime-agnostic. For Docker auto-discovery tests, set `DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock` to use Podman's Docker-compatible socket.
+
 | Step | Action | Status | Result |
 |---|---|---|---|
-| 0a | `docker pull deltaio/delta-docker` — start with Thrift entrypoint override, confirm port 10000 opens | pending | — |
+| 0a | `docker/podman pull deltaio/delta-docker` — start with Thrift entrypoint override, confirm port 10000 opens | pending | — |
 | 0b | `pyhive[hive]` `SELECT 1` against port 10000 — confirm DB-API cursor works | pending | — |
-| 0c | `docker pull unitycatalog/unitycatalog` — confirm catalog API on port 8080 responds | pending | — |
-| 0d | `docker compose up --profile spark-uc` — `SHOW CATALOGS` returns `unity` | pending | — |
+| 0c | `docker/podman pull unitycatalog/unitycatalog` — confirm catalog API on port 8080 responds | pending | — |
+| 0d | `docker/podman compose up --profile spark-uc` — `SHOW CATALOGS` returns `unity` | pending | — |
 
 ## Phase 1 — OSS Spark provider
 

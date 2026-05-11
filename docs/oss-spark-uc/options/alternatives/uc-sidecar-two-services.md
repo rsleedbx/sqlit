@@ -9,6 +9,23 @@
 
 Two independent Docker Compose services: one for Spark (`deltaio/delta-docker`) and one for the OSS Unity Catalog server (`unitycatalog/unitycatalog`). Spark is configured at startup to point its UC connector at the sidecar.
 
+## Container runtime
+
+`docker compose` and `podman compose` (or `podman-compose`) are interchangeable for this setup. The compose file is standard and works with either runtime. On Podman, use:
+
+```bash
+podman compose up --profile spark-uc
+# or
+podman-compose --profile spark-uc up
+```
+
+For sqlit's Docker auto-discovery feature (connection picker), Podman's Docker-compatible socket must be exposed:
+```bash
+export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
+```
+
+The pytest integration tests themselves are container-runtime-agnostic — they use `is_port_open()` (TCP socket check) and skip if the port is closed, regardless of what started the container.
+
 ## Compose snippet
 
 ```yaml
