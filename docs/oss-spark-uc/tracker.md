@@ -14,7 +14,7 @@
 
 ## Phase 0 — Validate blockers
 
-`docker` and `podman` are interchangeable. Substitute `podman compose` / `podman-compose` for `docker compose`. Pytest integration tests check TCP ports only — fully container-runtime-agnostic. For Docker auto-discovery tests, set `DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock` to use Podman's Docker-compatible socket.
+`docker` and `podman` are interchangeable for running containers. Substitute `podman compose` / `podman-compose` for `docker compose`. Pytest integration tests use `is_port_open()` (TCP socket) — fully container-runtime-agnostic; no Docker/Podman interaction at all. The sqlit Docker auto-discovery feature uses the **Docker Python SDK** (`docker>=7.0.0`, `docker.from_env()`) — no `docker` CLI binary required. It reads `DOCKER_HOST` and speaks the Docker REST API over a Unix socket; Podman's Docker-compatible socket works directly: `export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock`. On Podman Desktop (macOS), the socket is often already registered at `/var/run/docker.sock`.
 
 | Step | Action | Status | Result |
 |---|---|---|---|
