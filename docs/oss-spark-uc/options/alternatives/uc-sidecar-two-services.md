@@ -11,11 +11,9 @@ Two independent Docker Compose services: one for Spark (`deltaio/delta-docker`) 
 
 ## Container runtime
 
-`docker compose` and `podman compose` (or `podman-compose`) are interchangeable for this setup. The compose file is standard and works with either runtime. On Podman, use:
+`docker compose` and `podman-compose` are interchangeable for this setup. The compose file is standard and works with either runtime. On Podman, use `podman-compose` (the Python tool) — **not** `podman compose` (the built-in Podman subcommand), which misdetects `docker-compose` as v1 on macOS and silently drops `--profile`:
 
 ```bash
-podman compose up --profile spark-uc
-# or
 podman-compose --profile spark-uc up
 ```
 

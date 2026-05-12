@@ -1,0 +1,12 @@
+{
+  "name": "sqlit-scripts",
+  "private": true,
+  "scripts": {
+    "spark-uc-test": "tsx spark-uc-test-pipeline.ts"
+  },
+  "dependencies": {
+    "@cursor/sdk": "latest",
+    "tsx": "latest",
+    "typescript": "latest"
+  }
+}

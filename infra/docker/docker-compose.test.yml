@@ -443,8 +443,115 @@ services:
       retries: 10
       start_period: 10s
 
+  # OSS Spark with Delta Lake (Thrift Server on port 10000)
+  # Start with: podman-compose --profile spark up
+  # NOTE: use `podman-compose` (Python tool), NOT `podman compose` — the built-in
+  # podman compose subcommand misdetects docker-compose as v1 and drops --profile.
+  # Requires outbound Maven access via Databricks proxy (ivysettings.xml is NOT used;
+  # pass --repositories via command override instead).
+  spark:
+    image: deltaio/delta-docker:latest
+    container_name: sqlit-test-spark
+    entrypoint: bash          # overrides default "bash startup.sh" (Jupyter)
+    command:
+      - -c
+      - |
+        set -e
+        mkdir -p /tmp/spark-logs
+        source $HOME/.cargo/env 2>/dev/null || true
+        /opt/spark/sbin/start-thriftserver.sh \
+          --repositories https://maven-proxy.dev.databricks.com \
+          --packages "io.delta:delta-spark_2.13:4.0.1" \
+          --conf "spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension" \
+          --conf "spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog" \
+          --hiveconf "hive.server2.thrift.port=10000" \
+          --hiveconf "hive.server2.thrift.bind.host=0.0.0.0"
+        tail -f /tmp/spark-logs/*
+    environment:
+      SPARK_LOG_DIR: /tmp/spark-logs
+    ports:
+      - "${SPARK_PORT:-10000}:10000"
+      - "${SPARK_UI_PORT:-4040}:4040"
+    volumes:
+      - spark-ivy-cache:/home/NBuser/.ivy2.5.2
+    healthcheck:
+      # nc is not installed; use bash built-in TCP probe
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/10000"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s      # cold: ~90s for Delta jar download via proxy
+    profiles:
+      - spark
+      - spark-uc
+
+  # OSS Unity Catalog server (REST API on port 8080 inside container)
+  # Jars are pre-cached in the image via Coursier — no Maven access needed.
+  # API path: /api/2.1/unity-catalog/catalogs  (changed from 1.0 in v0.4.0)
+  unity-catalog:
+    image: unitycatalog/unitycatalog:latest
+    container_name: sqlit-test-unity-catalog
+    ports:
+      - "${UC_PORT:-8085}:8080"   # 8080 is taken by cockroachdb; host port 8085
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/2.1/unity-catalog/catalogs"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s       # JVM + schema init on cold start
+    profiles:
+      - spark-uc
+
+  # spark-uc profile: Spark + UC using a pre-baked custom image (Dockerfile.spark-uc).
+  # UC and Delta jars are baked into /opt/spark/jars/ at image build time so the Thrift
+  # Server's JVM system classloader can find them (--packages alone is not sufficient).
+  # Runs as NBuser at runtime (same as the base image); root vs NBuser does not affect
+  # pyhive connectivity — the port choice (10050 not 10001) is what matters.
+  #
+  # Build:  podman-compose --profile spark-uc build spark-uc
+  # Start:  podman-compose --profile spark-uc up -d
+  spark-uc:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark-uc
+    container_name: sqlit-test-spark-uc
+    entrypoint: bash
+    depends_on:
+      unity-catalog:
+        condition: service_healthy
+    command:
+      - -c
+      - |
+        set -e
+        mkdir -p /tmp/spark-logs
+        source $HOME/.cargo/env 2>/dev/null || true
+        /opt/spark/sbin/start-thriftserver.sh \
+          --conf "spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension" \
+          --conf "spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog" \
+          --conf "spark.sql.catalog.unity=io.unitycatalog.spark.UCSingleCatalog" \
+          --conf "spark.sql.catalog.unity.uri=http://unity-catalog:8080" \
+          --conf "spark.sql.catalog.unity.token=not-used" \
+          --conf "spark.sql.catalog.unity.type=static" \
+          --hiveconf "hive.server2.thrift.port=10000" \
+          --hiveconf "hive.server2.thrift.bind.host=0.0.0.0"
+        tail -f /tmp/spark-logs/*
+    environment:
+      SPARK_LOG_DIR: /tmp/spark-logs
+    ports:
+      - "${SPARK_UC_PORT:-10050}:10000"
+      - "${SPARK_UC_UI_PORT:-4041}:4040"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/10000"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 60s       # jars pre-baked; startup is just UC registration
+    profiles:
+      - spark-uc
+
 volumes:
   impala-warehouse:
+  spark-ivy-cache:
 
 networks:
   impala-network:

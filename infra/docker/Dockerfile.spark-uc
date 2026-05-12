@@ -1,0 +1,59 @@
+# Spark + OSS Unity Catalog image
+#
+# Extends deltaio/delta-docker (Spark 4.1.1, Delta 4.0.1, Scala 2.13) by
+# pre-baking the UC Spark connector and its transitive dependencies into
+# /opt/spark/jars/ at build time.
+#
+# Why pre-bake instead of downloading at runtime:
+#   - Faster container startup (~5s vs ~90s jar download on cold start).
+#   - Cleaner: no Maven network access at runtime, deterministic image contents.
+#   - Running as NBuser at runtime is good practice but is not what fixes
+#     pyhive connectivity — the port (10050 not 10001) is what matters.
+#
+# Port note: map this container to host port 10050, NOT 10001.
+#   Port 10001 is owned by the Qualys Cloud Agent (agentid-service) on macOS.
+#   Qualys accepts TCP connections and returns HTTP responses; pyhive's Thrift
+#   transport reads "HTTP/" as a ~1.3 GB frame length and hangs indefinitely.
+#   limactl (Podman's Lima VM forwarder) cannot bind 10001 because Qualys has it.
+#   Port 10050 is available for limactl to forward correctly.
+#   Detect port conflicts: netstat -anv | grep "\.10001 " (shows process name)
+#
+# Build with:
+#   cd infra/docker
+#   podman build -f Dockerfile.spark-uc -t sqlit-spark-uc:latest .
+#
+# Or via compose:
+#   podman-compose --profile spark-uc build spark-uc
+#   podman-compose --profile spark-uc up -d
+
+FROM deltaio/delta-docker:latest
+
+USER root
+
+# Download UC Spark connector + slf4j into the Ivy cache via spark-submit,
+# then copy resolved jars into /opt/spark/jars/ (JVM system classpath).
+#
+# Notes:
+#   - Delta 4.0.1 jars are pre-installed in the base image; we include them in
+#     --packages so Ivy can resolve UC's transitive dependency on delta without
+#     a network round-trip (Ivy finds them via the local file system).
+#   - The dummy app (.rs file) fails to execute, but package resolution runs
+#     before execution — the || true swallows the non-zero exit.
+#   - We delete the Ivy cache after copying to keep the image lean.
+RUN /opt/spark/bin/spark-submit \
+      --repositories https://maven-proxy.dev.databricks.com \
+      --packages "io.delta:delta-spark_2.13:4.0.1,io.unitycatalog:unitycatalog-spark_2.13:0.4.1,org.slf4j:slf4j-api:2.0.17" \
+      --master local[1] \
+      /opt/spark/work-dir/rs/examples/read_delta_table.rs 2>&1 || true \
+    && IVY=/root/.ivy2.5.2/jars \
+    && cp "${IVY}"/io.delta_delta-spark_2.13-*.jar /opt/spark/jars/ \
+    && cp "${IVY}"/io.delta_delta-storage-*.jar /opt/spark/jars/ \
+    && cp "${IVY}"/io.unitycatalog_*.jar /opt/spark/jars/ \
+    && (cp "${IVY}"/org.slf4j_slf4j-api-*.jar /opt/spark/jars/ 2>/dev/null || true) \
+    && echo "==> Installed jars:" \
+    && ls /opt/spark/jars/io.delta_* /opt/spark/jars/io.unitycatalog_* \
+    && rm -rf /root/.ivy2.5.2
+
+# Run as NBuser at runtime (same as the base deltaio/delta-docker image).
+# Root vs NBuser does NOT affect pyhive connectivity — the port is what matters.
+USER NBuser

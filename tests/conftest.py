@@ -12,6 +12,8 @@ from tests.fixtures.duckdb import *
 from tests.fixtures.firebird import *
 from tests.fixtures.flight import *
 from tests.fixtures.impala import *
+from tests.fixtures.spark import *
+from tests.fixtures.spark_unity_catalog import *
 from tests.fixtures.mariadb import *
 from tests.fixtures.mssql import *
 from tests.fixtures.mysql import *

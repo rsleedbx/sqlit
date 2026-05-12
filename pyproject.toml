@@ -61,6 +61,7 @@ all = [
     "pyathena>=3.22.0",
     "adbc-driver-flightsql>=1.0.0",
     "impyla>=0.18.0",
+    "pyhive[hive]>=0.7.0",
     "osquery>=3.0.0",
     "surrealdb>=1.0.0",
 ]
@@ -87,6 +88,7 @@ snowflake = ["snowflake-connector-python>=3.7.0"]
 athena = ["pyathena>=3.22.0"]
 flight = ["adbc-driver-flightsql>=1.0.0"]
 impala = ["impyla>=0.18.0"]
+spark = ["pyhive[hive]>=0.7.0"]
 osquery = ["osquery>=3.0.0"]
 surrealdb = ["surrealdb>=1.0.0"]
 ssh = [
@@ -253,6 +255,8 @@ module = [
     "textual_fastdatatable",
     "impala",
     "impala.dbapi",
+    "pyhive",
+    "pyhive.hive",
     "osquery",
     "surrealdb",
     "google.cloud",

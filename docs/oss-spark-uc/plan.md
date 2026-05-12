@@ -16,10 +16,10 @@
 |---|---|
 | Spark Thrift Server port | 10000 (HiveServer2 protocol) |
 | Spark Connect port (alternative, not chosen) | 15002 |
-| OSS UC minimum Spark version | 3.5.3 |
+| OSS UC minimum Spark version | 3.5.3 (UC 0.2–0.3); 4.1.x requires UC 0.4.1+ |
 | OSS UC minimum Delta version | 3.2.1 |
 | OSS UC minimum Java version | 17 |
-| UC Spark connector package | `io.unitycatalog:unitycatalog-spark_2.12:<version>` |
+| UC Spark connector package | `io.unitycatalog:unitycatalog-spark_2.13:<version>` (Scala 2.13 required for Spark 4.x) |
 | Delta package | `io.delta:delta-spark_2.12:<version>` |
 | UC server default port | 8080 |
 | HiveServer2 Python driver candidates | `pyhive[hive]` or `impyla` (already in project) |

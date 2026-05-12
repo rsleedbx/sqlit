@@ -31,6 +31,8 @@ class DatabaseType(str, Enum):
     PRESTO = "presto"
     REDSHIFT = "redshift"
     SNOWFLAKE = "snowflake"
+    SPARK = "spark"
+    SPARK_UNITY_CATALOG = "spark_unity_catalog"
     SPANNER = "spanner"
     SQLITE = "sqlite"
     SUPABASE = "supabase"
@@ -58,6 +60,8 @@ DATABASE_TYPE_DISPLAY_ORDER: list[DatabaseType] = [
     DatabaseType.TRINO,
     DatabaseType.PRESTO,
     DatabaseType.IMPALA,
+    DatabaseType.SPARK,
+    DatabaseType.SPARK_UNITY_CATALOG,
     DatabaseType.DUCKDB,
     DatabaseType.MOTHERDUCK,
     DatabaseType.REDSHIFT,

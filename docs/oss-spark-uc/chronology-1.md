@@ -29,6 +29,6 @@ _N/A._
 
 ## Next step decided
 
-User to answer the four design decisions in [plan.md](plan.md), then proceed to Phase 0 (validate Docker images + driver connectivity).
+All three decisions locked. Plan updated with specific artifacts and end states. Proceeding to Phase 0.
 
 → [2](chronology-2.md)
